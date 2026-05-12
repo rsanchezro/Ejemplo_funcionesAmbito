@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -49,13 +50,18 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.ejemplo_funcionesambito.modelo.TipoUsuario
 import com.example.ejemplo_funcionesambito.modelo.Usuario
+import com.example.ejemplo_funcionesambito.modelo.UsuarioViewModel
 import com.example.ejemplo_funcionesambito.modelo.Usuarios
 import com.example.ejemplo_funcionesambito.ui.theme.Ejemplo_funcionesAmbitoTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+
+
+
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
@@ -81,9 +87,11 @@ fun habilitar_boton(c1:String,c2:String,h:(Boolean)->Unit)
 }
 @Composable
 fun PantallaPrincipal(modificador: Modifier)
-{   var login by remember{mutableStateOf("")}
-  
-    var pass by remember { mutableStateOf("") }
+{
+    //Declaro e instancio el objeto viewmodel
+    val miviewmodel: UsuarioViewModel=viewModel()
+    var login by remember{mutableStateOf("")}
+      var pass by remember { mutableStateOf("") }
     var tipo_usuario=remember { TipoUsuario.NORMAL }
     var pass_visible by remember { mutableStateOf(false) }
     var boton_habilitado by remember { mutableStateOf(false) }
@@ -157,7 +165,7 @@ fun PantallaPrincipal(modificador: Modifier)
         Spacer(modifier = Modifier.padding(top=64.dp))
         Button(onClick = {
             //Añado usuario a la lista
-            Usuarios.lista_usuarios.add(Usuario(login,pass,tipo_usuario))
+           miviewmodel.añadir_usuario(Usuario(login,pass,tipo_usuario))
 
         }, enabled = boton_habilitado) {
             Text(text="AÑADIR USUARIO")
@@ -167,8 +175,9 @@ fun PantallaPrincipal(modificador: Modifier)
         //LazyColumn
         LazyColumn(Modifier.fillMaxWidth())
         {
-            items(Usuarios.lista_usuarios){
+            items(miviewmodel.usuarios){
                 usuario->
+
                 //Funcion composable
                 Elemento_Lista(usuario)
 
@@ -184,7 +193,7 @@ fun PantallaPrincipal(modificador: Modifier)
 @Composable
 fun Elemento_Lista(usuario: Usuario)
 {
-    Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+    Card(modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
         elevation = CardDefaults.cardElevation(4.dp)
 
     ){

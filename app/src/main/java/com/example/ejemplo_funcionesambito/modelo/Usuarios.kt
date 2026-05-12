@@ -4,6 +4,6 @@ import androidx.compose.runtime.mutableStateListOf
 
 class Usuarios {
     companion object {
-        var lista_usuarios= mutableListOf<Usuario>()
+        var lista_usuarios= mutableStateListOf<Usuario>()
     }
 }

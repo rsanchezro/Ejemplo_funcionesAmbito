@@ -1,23 +1,37 @@
 package com.example.ejemplo_funcionesambito
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -28,7 +42,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ejemplo_funcionesambito.modelo.TipoUsuario
@@ -50,11 +68,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
 //State Hosting
 fun habilitar_boton(c1:String,c2:String,h:(Boolean)->Unit)
 {
     h(false)
-    c1.takeIf { it.isNotBlank() }?.let {
+    c1.takeIf {it.isNotBlank() }?.let {
         c2.takeIf { it.isNotBlank() }?.let {
             h(true)
         }
@@ -63,15 +82,22 @@ fun habilitar_boton(c1:String,c2:String,h:(Boolean)->Unit)
 @Composable
 fun PantallaPrincipal(modificador: Modifier)
 {   var login by remember{mutableStateOf("")}
+  
     var pass by remember { mutableStateOf("") }
     var tipo_usuario=remember { TipoUsuario.NORMAL }
+    var pass_visible by remember { mutableStateOf(false) }
     var boton_habilitado by remember { mutableStateOf(false) }
     Column(modifier = modificador.fillMaxSize().padding(top = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         //Login
        TextField(
            value = login,
-           onValueChange = {
-               login = it
+           label={Text("Login")},
+           onValueChange = {texto_escrito->
+               login = texto_escrito
+               Log.i("mensaje","Dentro de onvalueChange :$texto_escrito")
+
+
+
                habilitar_boton(login,pass){it->
                    boton_habilitado=it
                }
@@ -93,9 +119,32 @@ fun PantallaPrincipal(modificador: Modifier)
         //Password
         TextField(
             value = pass,
+            label = {Text("Password")},
+            visualTransformation = if(pass_visible){
+                VisualTransformation.None
+            }
+            else
+            {
+                PasswordVisualTransformation()
+            },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            trailingIcon = {
+                val icon=if(pass_visible){
+                    Icons.Default.VisibilityOff}
+                else{
+                    Icons.Default.Visibility
+                }
+                IconButton(onClick = {pass_visible=!pass_visible}) {
+                    Icon(imageVector = icon, contentDescription = "hola")
+                }
+            },
             onValueChange = {
                 pass=it
-                habilitar_boton(login,pass){it->
+
+
+
+                //state hosting
+               habilitar_boton(login,pass){it->
                     boton_habilitado=it
                 }
             }
@@ -113,10 +162,53 @@ fun PantallaPrincipal(modificador: Modifier)
         }, enabled = boton_habilitado) {
             Text(text="AÑADIR USUARIO")
         }
+        Spacer(Modifier.padding(top=8.dp))
+
+        //LazyColumn
+        LazyColumn(Modifier.fillMaxWidth())
+        {
+            items(Usuarios.lista_usuarios){
+                usuario->
+                //Funcion composable
+                Elemento_Lista(usuario)
+
+
+            }
+
+        }
+
+
 
     }
 }
+@Composable
+fun Elemento_Lista(usuario: Usuario)
+{
+    Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        elevation = CardDefaults.cardElevation(4.dp)
 
+    ){
+        Row(Modifier.padding(12.dp).fillMaxWidth().background(Color.Yellow), verticalAlignment = Alignment.CenterVertically){
+
+            Image(painterResource(R.drawable.usuario), contentDescription = "")
+            Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(usuario.login, style = MaterialTheme.typography.bodyLarge)
+                Spacer(Modifier.padding(top=4.dp))
+                Text(usuario.tipo_usuario.name)
+
+            }
+
+
+        }
+    }
+}
+
+@Preview
+@Composable
+fun ItemPreview()
+{
+    Elemento_Lista(Usuario("pepe","pepe", TipoUsuario.NORMAL))
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -198,4 +290,6 @@ fun Pantalla_preview()
 
     }
 }
+
+
 
